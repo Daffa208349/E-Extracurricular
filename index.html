@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Extracurricular</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f9;
+        }
+        .modal-backdrop {
+            background-color: rgba(0,0,0,0.5);
+            transition: opacity 0.3s ease-in-out;
+        }
+        .modal-content {
+            transition: transform 0.3s ease-in-out;
+        }
+        .calendar-day {
+            min-height: 120px;
+        }
+        .notification {
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+        }
+        #history-section {
+            transition: max-height 0.5s ease-in-out, opacity 0.5s ease-in-out;
+        }
+        #login-screen, #app-content, #registration-screen {
+            transition: opacity 0.5s ease-in-out;
+        }
+        .auth-screen {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            background-color: #e5e7eb; /* bg-gray-200 */
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Layar Login -->
+    <div id="login-screen" class="auth-screen">
+        <div class="w-full max-w-sm p-8 bg-white rounded-xl shadow-lg">
+            <h2 class="text-3xl font-bold text-center text-gray-800 mb-2">Selamat Datang</h2>
+            <p class="text-center text-gray-500 mb-8">Silakan masuk untuk melanjutkan</p>
+            <p id="register-success-msg" class="text-green-600 bg-green-100 p-3 rounded-lg text-center text-sm mb-4 hidden"></p>
+            <form id="login-form">
+                <div class="mb-4">
+                    <label for="username" class="block text-sm font-medium text-gray-700 mb-1">Username</label>
+                    <input type="text" id="username" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="nama@tipe.id" required>
+                    <p class="text-xs text-gray-500 mt-1">Contoh: siswa@siswa.id, guru@guru.id</p>
+                </div>
+                <div class="mb-6">
+                    <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Sandi</label>
+                    <input type="password" id="password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                </div>
+                <button type="submit" class="w-full bg-blue-600 text-white font-bold py-3 rounded-lg hover:bg-blue-700 transition duration-300">Masuk</button>
+                <p id="login-error" class="text-red-500 text-sm text-center mt-4"></p>
+            </form>
+            <p class="text-center text-sm text-gray-600 mt-6">
+                Belum punya akun? <button id="show-register-btn" class="font-semibold text-blue-600 hover:underline">Daftar di sini</button>
+            </p>
+        </div>
+    </div>
+
+    <!-- Layar Registrasi -->
+    <div id="registration-screen" class="auth-screen hidden">
+        <div class="w-full max-w-sm p-8 bg-white rounded-xl shadow-lg">
+            <h2 class="text-3xl font-bold text-center text-gray-800 mb-2">Buat Akun Baru</h2>
+            <p class="text-center text-gray-500 mb-8">Isi formulir di bawah ini</p>
+            <form id="registration-form-new">
+                 <div class="mb-4">
+                    <label for="reg-role" class="block text-sm font-medium text-gray-700 mb-1">Saya adalah seorang</label>
+                    <select id="reg-role" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        <option value="siswa">Siswa</option>
+                        <option value="guru">Guru</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label for="reg-username" class="block text-sm font-medium text-gray-700 mb-1">Username</label>
+                    <input type="text" id="reg-username" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="nama_unik" required>
+                    <p id="username-format-info" class="text-xs text-gray-500 mt-1">Username akan menjadi: nama_unik@siswa.id</p>
+                </div>
+                <div class="mb-4">
+                    <label for="reg-password" class="block text-sm font-medium text-gray-700 mb-1">Sandi</label>
+                    <input type="password" id="reg-password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                </div>
+                <div class="mb-6">
+                    <label for="reg-confirm-password" class="block text-sm font-medium text-gray-700 mb-1">Konfirmasi Sandi</label>
+                    <input type="password" id="reg-confirm-password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                </div>
+                <button type="submit" class="w-full bg-green-600 text-white font-bold py-3 rounded-lg hover:bg-green-700 transition duration-300">Daftar</button>
+                <p id="register-error" class="text-red-500 text-sm text-center mt-4"></p>
+            </form>
+            <p class="text-center text-sm text-gray-600 mt-6">
+                Sudah punya akun? <button id="show-login-btn" class="font-semibold text-blue-600 hover:underline">Masuk di sini</button>
+            </p>
+        </div>
+    </div>
+
+
+    <!-- Konten Aplikasi Utama (tersembunyi secara default) -->
+    <div id="app-content" class="hidden opacity-0">
+        <!-- Container Utama -->
+        <div class="container mx-auto p-4 md:p-8">
+
+            <!-- Header -->
+            <header class="text-center mb-10 relative">
+                <h1 class="text-3xl md:text-4xl font-bold text-gray-800">E-Extracurricular</h1>
+                <p class="text-gray-600 mt-2">Temukan dan daftar kegiatan eskul favoritmu di sekolah!</p>
+                <div class="absolute top-0 right-0 flex items-center">
+                    <span id="welcome-user" class="text-gray-700 mr-4 hidden md:inline"></span>
+                    <button id="logout-btn" class="bg-red-500 text-white font-semibold px-4 py-2 rounded-lg hover:bg-red-600 transition-colors duration-300 shadow">
+                        <i class="fas fa-sign-out-alt md:mr-2"></i><span class="hidden md:inline">Keluar</span>
+                    </button>
+                </div>
+            </header>
+            
+            <div id="admin-controls" class="text-center mb-10">
+                <button id="toggle-history-btn" class="bg-gray-700 text-white font-semibold px-6 py-3 rounded-lg hover:bg-gray-800 transition-colors duration-300 shadow-md hidden">
+                    <i class="fas fa-history mr-2"></i>Lihat Riwayat Pendaftaran
+                </button>
+            </div>
+
+
+            <!-- Daftar Ekstrakurikuler -->
+            <section id="eskul-section">
+                <h2 class="text-2xl font-semibold mb-6 border-l-4 border-blue-500 pl-4">Daftar Eskul Tersedia</h2>
+                <div id="eskul-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Kartu Eskul akan dimasukkan di sini oleh JavaScript -->
+                </div>
+            </section>
+
+            <!-- Kalender Kegiatan -->
+            <section id="kalender-section" class="mt-12">
+                <h2 class="text-2xl font-semibold mb-6 border-l-4 border-teal-500 pl-4">Kalender Kegiatan</h2>
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <div class="flex flex-col md:flex-row justify-between items-center mb-4">
+                        <div class="flex items-center space-x-4 mb-4 md:mb-0">
+                            <button id="prev-month" class="bg-teal-500 text-white px-4 py-2 rounded-lg hover:bg-teal-600 transition duration-300 shadow"><i class="fas fa-chevron-left"></i></button>
+                            <h3 id="month-year" class="text-xl font-semibold w-48 text-center"></h3>
+                            <button id="next-month" class="bg-teal-500 text-white px-4 py-2 rounded-lg hover:bg-teal-600 transition duration-300 shadow"><i class="fas fa-chevron-right"></i></button>
+                        </div>
+                        <div>
+                            <label for="eskul-filter" class="mr-2 text-gray-600">Filter Eskul:</label>
+                            <select id="eskul-filter" class="p-2 border rounded-lg focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                                <option value="all">Semua Eskul</option>
+                                <!-- Opsi filter akan dimasukkan di sini -->
+                            </select>
+                        </div>
+                    </div>
+                    <div id="calendar-grid" class="grid grid-cols-7 gap-2 text-center">
+                        <!-- Header Kalender -->
+                        <div class="font-semibold text-gray-600 p-2 hidden md:block">Minggu</div>
+                        <div class="font-semibold text-gray-600 p-2 hidden md:block">Senin</div>
+                        <div class="font-semibold text-gray-600 p-2 hidden md:block">Selasa</div>
+                        <div class="font-semibold text-gray-600 p-2 hidden md:block">Rabu</div>
+                        <div class="font-semibold text-gray-600 p-2 hidden md:block">Kamis</div>
+                        <div class="font-semibold text-gray-600 p-2 hidden md:block">Jumat</div>
+                        <div class="font-semibold text-gray-600 p-2 hidden md:block">Sabtu</div>
+                        <div class="font-semibold text-gray-600 p-2 md:hidden">M</div>
+                        <div class="font-semibold text-gray-600 p-2 md:hidden">S</div>
+                        <div class="font-semibold text-gray-600 p-2 md:hidden">S</div>
+                        <div class="font-semibold text-gray-600 p-2 md:hidden">R</div>
+                        <div class="font-semibold text-gray-600 p-2 md:hidden">K</div>
+                        <div class="font-semibold text-gray-600 p-2 md:hidden">J</div>
+                        <div class="font-semibold text-gray-600 p-2 md:hidden">S</div>
+                    </div>
+                    <div id="calendar-body" class="grid grid-cols-7 gap-2">
+                        <!-- Hari-hari akan dimasukkan di sini -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Riwayat Pendaftaran -->
+            <section id="history-section" class="mt-12 hidden opacity-0" style="max-height: 0; overflow: hidden;">
+                <h2 class="text-2xl font-semibold mb-6 border-l-4 border-purple-500 pl-4">Riwayat Pendaftaran Siswa</h2>
+                <div class="bg-white p-6 rounded-lg shadow-lg overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="bg-gray-100">
+                                <th class="p-3">Nama Siswa</th>
+                                <th class="p-3">NIS</th>
+                                <th class="p-3">Kelas</th>
+                                <th class="p-3">Eskul</th>
+                                <th class="p-3">Tanggal Daftar</th>
+                                <th class="p-3">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-body">
+                            <!-- Riwayat akan dimasukkan di sini -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+
+        </div>
+
+        <!-- Modal Pendaftaran -->
+        <div id="registration-modal" class="fixed inset-0 z-50 items-center justify-center hidden">
+            <div class="modal-backdrop fixed inset-0"></div>
+            <div class="modal-content bg-white rounded-lg shadow-xl m-4 w-full max-w-lg relative transform scale-95">
+                <div class="p-6">
+                    <div class="flex justify-between items-start">
+                        <h3 class="text-2xl font-semibold text-gray-800">Formulir Pendaftaran Eskul</h3>
+                        <button id="close-modal" class="text-gray-500 hover:text-gray-800 text-2xl">&times;</button>
+                    </div>
+                    <p class="text-gray-600 mt-2">Silakan isi data diri Anda untuk mendaftar.</p>
+                    <form id="registration-form" class="mt-6 space-y-4">
+                        <div>
+                            <label for="student-name" class="block text-sm font-medium text-gray-700">Nama Lengkap</label>
+                            <input type="text" id="student-name" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label for="student-nis" class="block text-sm font-medium text-gray-700">Nomor Induk Siswa (NIS)</label>
+                            <input type="text" id="student-nis" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label for="student-class" class="block text-sm font-medium text-gray-700">Kelas</label>
+                            <input type="text" id="student-class" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500" placeholder="Contoh: 10 IPA 1">
+                        </div>
+                        <div>
+                            <label for="eskul-choice" class="block text-sm font-medium text-gray-700">Pilihan Eskul</label>
+                            <input type="text" id="eskul-choice" readonly class="mt-1 block w-full bg-gray-100 border border-gray-300 rounded-md shadow-sm py-2 px-3">
+                            <input type="hidden" id="eskul-id">
+                        </div>
+                        <div class="text-right pt-4">
+                            <button type="button" id="cancel-button" class="bg-gray-200 text-gray-800 px-4 py-2 rounded-lg mr-2 hover:bg-gray-300 transition">Batal</button>
+                            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition shadow-md">Daftar Sekarang</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notifikasi -->
+        <div id="notification-container" class="fixed top-5 right-5 z-50 w-full max-w-xs">
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Elemen UI
+            const loginScreen = document.getElementById('login-screen');
+            const registrationScreen = document.getElementById('registration-screen');
+            const appContent = document.getElementById('app-content');
+            
+            const loginForm = document.getElementById('login-form');
+            const registrationFormNew = document.getElementById('registration-form-new');
+
+            const loginError = document.getElementById('login-error');
+            const registerError = document.getElementById('register-error');
+            const registerSuccessMsg = document.getElementById('register-success-msg');
+            
+            const logoutBtn = document.getElementById('logout-btn');
+            const welcomeUser = document.getElementById('welcome-user');
+            
+            const showRegisterBtn = document.getElementById('show-register-btn');
+            const showLoginBtn = document.getElementById('show-login-btn');
+
+            const regRole = document.getElementById('reg-role');
+            const regUsername = document.getElementById('reg-username');
+            const usernameFormatInfo = document.getElementById('username-format-info');
+
+            const toggleHistoryBtn = document.getElementById('toggle-history-btn');
+
+
+            // Data Pengguna (contoh)
+            let validUsers = [
+                { username: 'admin@admin.id', password: 'admin123', role: 'Admin' },
+                { username: 'guru@guru.id', password: 'guru123', role: 'Guru' },
+                { username: 'siswa@siswa.id', password: 'siswa123', role: 'Siswa' }
+            ];
+            
+            let currentUserRole = null;
+
+            // Navigasi antara Login dan Registrasi
+            showRegisterBtn.addEventListener('click', () => {
+                loginScreen.classList.add('hidden');
+                registrationScreen.classList.remove('hidden');
+            });
+
+            showLoginBtn.addEventListener('click', () => {
+                registrationScreen.classList.add('hidden');
+                loginScreen.classList.remove('hidden');
+            });
+
+            // Update info format username saat role berubah
+            regRole.addEventListener('change', () => {
+                const role = regRole.value;
+                const username = regUsername.value || 'nama_unik';
+                usernameFormatInfo.textContent = `Username akan menjadi: ${username}@${role}.id`;
+            });
+            regUsername.addEventListener('input', () => {
+                 const role = regRole.value;
+                const username = regUsername.value || 'nama_unik';
+                usernameFormatInfo.textContent = `Username akan menjadi: ${username}@${role}.id`;
+            });
+
+
+            // Logika Registrasi
+            registrationFormNew.addEventListener('submit', (e) => {
+                e.preventDefault();
+                registerError.textContent = '';
+                
+                const role = document.getElementById('reg-role').value;
+                const usernameBase = document.getElementById('reg-username').value;
+                const password = document.getElementById('reg-password').value;
+                const confirmPassword = document.getElementById('reg-confirm-password').value;
+
+                if(password !== confirmPassword) {
+                    registerError.textContent = 'Konfirmasi sandi tidak cocok.';
+                    return;
+                }
+
+                const finalUsername = `${usernameBase}@${role}.id`;
+
+                if (validUsers.find(user => user.username === finalUsername)) {
+                    registerError.textContent = 'Username sudah digunakan.';
+                    return;
+                }
+
+                const newUser = { username: finalUsername, password: password, role: role.charAt(0).toUpperCase() + role.slice(1) };
+                validUsers.push(newUser);
+
+                // Tampilkan pesan sukses dan kembali ke login
+                registerSuccessMsg.textContent = `Akun ${finalUsername} berhasil dibuat! Silakan masuk.`;
+                registerSuccessMsg.classList.remove('hidden');
+                registrationFormNew.reset();
+                usernameFormatInfo.textContent = `Username akan menjadi: nama_unik@siswa.id`;
+
+                registrationScreen.classList.add('hidden');
+                loginScreen.classList.remove('hidden');
+            });
+
+
+            // Logika Login
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const username = document.getElementById('username').value;
+                const password = document.getElementById('password').value;
+
+                const foundUser = validUsers.find(user => user.username === username && user.password === password);
+
+                if (foundUser) {
+                    loginError.textContent = '';
+                    
+                    currentUserRole = foundUser.role; // Simpan peran pengguna
+                    
+                    // Tampilkan atau sembunyikan tombol riwayat berdasarkan peran
+                    if (currentUserRole === 'Admin') {
+                        toggleHistoryBtn.classList.remove('hidden');
+                    } else {
+                        toggleHistoryBtn.classList.add('hidden');
+                    }
+
+                    loginScreen.classList.add('opacity-0');
+                    welcomeUser.textContent = `Selamat datang, ${foundUser.role}!`;
+                    registerSuccessMsg.classList.add('hidden'); // Sembunyikan pesan sukses jika ada
+
+                    setTimeout(() => {
+                        loginScreen.classList.add('hidden');
+                        loginScreen.classList.remove('opacity-0');
+                        appContent.classList.remove('hidden');
+                        setTimeout(() => appContent.classList.remove('opacity-0'), 50);
+                    }, 500);
+                } else {
+                    loginError.textContent = 'Username atau sandi salah.';
+                }
+            });
+
+            // Logika Logout
+            logoutBtn.addEventListener('click', () => {
+                appContent.classList.add('opacity-0');
+                
+                // Reset state
+                currentUserRole = null;
+                toggleHistoryBtn.classList.add('hidden');
+                // Pastikan section riwayat tertutup saat logout
+                const historySection = document.getElementById('history-section');
+                historySection.style.maxHeight = '0';
+                historySection.classList.add('opacity-0');
+                historySection.classList.add('hidden');
+                toggleHistoryBtn.innerHTML = `<i class="fas fa-history mr-2"></i>Lihat Riwayat Pendaftaran`;
+                
+                setTimeout(() => {
+                    appContent.classList.add('hidden');
+                    loginScreen.classList.remove('hidden');
+                    document.getElementById('username').value = '';
+                    document.getElementById('password').value = '';
+                    welcomeUser.textContent = '';
+                    setTimeout(() => loginScreen.classList.remove('opacity-0'), 50);
+                }, 500);
+            });
+
+
+            // Data Ekstrakurikuler (contoh)
+            const eskulData = [
+                { id: 1, nama: 'Pramuka', deskripsi: 'Kegiatan kepanduan untuk melatih kemandirian dan keterampilan bertahan hidup.', pembina: 'Kak Budi', jadwal: { hari: 5, jam: '15:00' }, anggota: 45, warna: 'bg-yellow-400' },
+                { id: 2, nama: 'Paskibra', deskripsi: 'Pasukan pengibar bendera yang melatih disiplin dan cinta tanah air.', pembina: 'Bpk. Haryono', jadwal: { hari: 3, jam: '15:30' }, anggota: 30, warna: 'bg-red-500' },
+                { id: 3, nama: 'Basket', deskripsi: 'Mengembangkan bakat olahraga bola basket, kerja tim, dan sportivitas.', pembina: 'Coach Rian', jadwal: { hari: 2, jam: '16:00' }, anggota: 25, warna: 'bg-orange-500' },
+                { id: 4, nama: 'KIR (Kelompok Ilmiah Remaja)', deskripsi: 'Wadah bagi siswa yang gemar melakukan penelitian ilmiah dan eksperimen.', pembina: 'Ibu Ratna', jadwal: { hari: 4, jam: '15:00' }, anggota: 18, warna: 'bg-blue-500' },
+                { id: 5, nama: 'Teater', deskripsi: 'Mengeksplorasi seni peran, pementasan drama, dan kepercayaan diri.', pembina: 'Ibu Dian', jadwal: { hari: 1, jam: '16:00' }, anggota: 22, warna: 'bg-purple-500' },
+                { id: 6, nama: 'Jurnalistik', deskripsi: 'Belajar teknik menulis berita, fotografi, dan publikasi mading sekolah.', pembina: 'Bpk. Andi', jadwal: { hari: 4, jam: '15:30' }, anggota: 20, warna: 'bg-green-500' },
+            ];
+
+            // Data Riwayat Pendaftaran (contoh)
+            let registrationHistory = [
+                { studentName: 'Ahmad Subagja', studentNis: '102938', studentClass: '11 IPA 2', eskulId: 3, eskulName: 'Basket', registrationDate: '2025-09-15', status: 'aktif' },
+                { studentName: 'Citra Lestari', studentNis: '102945', studentClass: '10 IPS 1', eskulId: 5, eskulName: 'Teater', registrationDate: '2025-09-18', status: 'aktif' },
+                 { studentName: 'Rendi Maulana', studentNis: '102951', studentClass: '12 IPA 1', eskulId: 2, eskulName: 'Paskibra', registrationDate: '2024-08-10', status: 'tidak aktif' }
+            ];
+
+            const eskulListContainer = document.getElementById('eskul-list');
+            const eskulFilter = document.getElementById('eskul-filter');
+            
+            const modal = document.getElementById('registration-modal');
+            const closeModalBtn = document.getElementById('close-modal');
+            const cancelButton = document.getElementById('cancel-button');
+            const registrationForm = document.getElementById('registration-form');
+            const notificationContainer = document.getElementById('notification-container');
+
+            const historySection = document.getElementById('history-section');
+            const historyBody = document.getElementById('history-body');
+            
+            // Render Daftar Eskul
+            function renderEskulList() {
+                eskulListContainer.innerHTML = '';
+                eskulFilter.innerHTML = '<option value="all">Semua Eskul</option>'; // Reset filter
+                eskulData.forEach(eskul => {
+                    const card = `
+                        <div class="bg-white rounded-lg shadow-md overflow-hidden transform hover:-translate-y-1 transition-transform duration-300">
+                            <div class="p-6">
+                                <h3 class="text-xl font-bold text-gray-800">${eskul.nama}</h3>
+                                <p class="text-gray-600 mt-2 h-16">${eskul.deskripsi}</p>
+                                <div class="mt-4 space-y-2 text-sm text-gray-700">
+                                    <div class="flex items-center"><i class="fas fa-user-tie w-5 text-center text-blue-500 mr-2"></i><strong>Pembina:</strong>&nbsp;${eskul.pembina}</div>
+                                    <div class="flex items-center"><i class="fas fa-calendar-alt w-5 text-center text-teal-500 mr-2"></i><strong>Jadwal:</strong>&nbsp;${getNamaHari(eskul.jadwal.hari)}, ${eskul.jadwal.jam}</div>
+                                    <div class="flex items-center"><i class="fas fa-users w-5 text-center text-purple-500 mr-2"></i><strong>Anggota:</strong>&nbsp;<span id="anggota-${eskul.id}">${eskul.anggota}</span> orang</div>
+                                </div>
+                                <div class="mt-6 text-right">
+                                    <button data-id="${eskul.id}" class="register-btn bg-blue-600 text-white font-semibold px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors duration-300 shadow">Daftar Sekarang</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    eskulListContainer.innerHTML += card;
+                    
+                    const option = document.createElement('option');
+                    option.value = eskul.id;
+                    option.textContent = eskul.nama;
+                    eskulFilter.appendChild(option);
+                });
+
+                document.querySelectorAll('.register-btn').forEach(button => {
+                    button.addEventListener('click', openModal);
+                });
+            }
+
+            function getNamaHari(index) {
+                const hari = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+                return hari[index];
+            }
+
+            // Fungsi Modal
+            function openModal(e) {
+                const id = e.target.dataset.id;
+                const eskul = eskulData.find(item => item.id == id);
+                document.getElementById('eskul-choice').value = eskul.nama;
+                document.getElementById('eskul-id').value = eskul.id;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                setTimeout(() => {
+                   modal.querySelector('.modal-backdrop').classList.remove('opacity-0');
+                   modal.querySelector('.modal-content').classList.remove('scale-95');
+                }, 10);
+            }
+
+            function closeModal() {
+                modal.querySelector('.modal-backdrop').classList.add('opacity-0');
+                modal.querySelector('.modal-content').classList.add('scale-95');
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                    registrationForm.reset();
+                }, 300);
+            }
+
+            closeModalBtn.addEventListener('click', closeModal);
+            cancelButton.addEventListener('click', closeModal);
+            modal.querySelector('.modal-backdrop').addEventListener('click', closeModal);
+
+            // Handle Pendaftaran
+            registrationForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const eskulId = document.getElementById('eskul-id').value;
+                const eskul = eskulData.find(item => item.id == eskulId);
+                
+                eskul.anggota += 1;
+                document.getElementById(`anggota-${eskulId}`).textContent = eskul.anggota;
+                
+                // Tambah ke riwayat
+                const newRegistration = {
+                    studentName: document.getElementById('student-name').value,
+                    studentNis: document.getElementById('student-nis').value,
+                    studentClass: document.getElementById('student-class').value,
+                    eskulId: eskul.id,
+                    eskulName: eskul.nama,
+                    registrationDate: new Date().toISOString().split('T')[0],
+                    status: 'aktif'
+                };
+                registrationHistory.unshift(newRegistration); // Tambah di awal array
+                renderRegistrationHistory();
+
+                showNotification(`Pendaftaran untuk eskul ${eskul.nama} berhasil!`, 'success');
+                renderCalendar();
+                closeModal();
+            });
+
+            // Fungsi Notifikasi
+            function showNotification(message, type = 'success') {
+                const bgColor = type === 'success' ? 'bg-green-500' : 'bg-red-500';
+                const icon = type === 'success' ? 'fa-check-circle' : 'fa-times-circle';
+
+                const notification = document.createElement('div');
+                notification.className = `notification ${bgColor} text-white p-4 rounded-lg shadow-lg flex items-center mb-2 transform translate-x-full opacity-0`;
+                notification.innerHTML = `
+                    <i class="fas ${icon} mr-3"></i>
+                    <span>${message}</span>
+                `;
+
+                notificationContainer.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.classList.remove('translate-x-full', 'opacity-0');
+                }, 10);
+
+                setTimeout(() => {
+                    notification.classList.add('opacity-0');
+                    notification.addEventListener('transitionend', () => notification.remove());
+                }, 5000);
+            }
+            
+            // Logika Kalender
+            const monthYearEl = document.getElementById('month-year');
+            const calendarBody = document.getElementById('calendar-body');
+            const prevMonthBtn = document.getElementById('prev-month');
+            const nextMonthBtn = document.getElementById('next-month');
+            
+            let currentDate = new Date();
+
+            function renderCalendar() {
+                const month = currentDate.getMonth();
+                const year = currentDate.getFullYear();
+
+                monthYearEl.textContent = `${currentDate.toLocaleString('id-ID', { month: 'long' })} ${year}`;
+
+                calendarBody.innerHTML = '';
+                
+                const firstDayOfMonth = new Date(year, month, 1).getDay();
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+                const filterId = eskulFilter.value;
+
+                for (let i = 0; i < firstDayOfMonth; i++) {
+                    calendarBody.innerHTML += `<div class="border p-2 rounded-md bg-gray-50"></div>`;
+                }
+
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const cellDate = new Date(year, month, day);
+                    const dayOfWeek = cellDate.getDay();
+                    const isToday = new Date().toDateString() === cellDate.toDateString();
+
+                    const todayClass = isToday ? 'bg-teal-100' : 'bg-white';
+                    const dayNumberClass = isToday ? 'bg-teal-500 text-white rounded-full' : '';
+
+                    let eventsHtml = '<div class="mt-1 space-y-1">';
+                    eskulData.forEach(eskul => {
+                        if (eskul.jadwal.hari === dayOfWeek && (filterId === 'all' || filterId == eskul.id)) {
+                             eventsHtml += `
+                                <div class="${eskul.warna} text-white text-xs p-1 rounded-md truncate" title="${eskul.nama} - ${eskul.jadwal.jam}">
+                                    <i class="fas fa-clock mr-1"></i>${eskul.nama}
+                                </div>
+                            `;
+                        }
+                    });
+                    eventsHtml += '</div>';
+
+                    calendarBody.innerHTML += `
+                        <div class="calendar-day border p-2 rounded-md ${todayClass} flex flex-col items-start">
+                            <span class="h-6 w-6 flex items-center justify-center ${dayNumberClass}">${day}</span>
+                            ${eventsHtml}
+                        </div>
+                    `;
+                }
+            }
+            
+            prevMonthBtn.addEventListener('click', () => {
+                currentDate.setMonth(currentDate.getMonth() - 1);
+                renderCalendar();
+            });
+
+            nextMonthBtn.addEventListener('click', () => {
+                currentDate.setMonth(currentDate.getMonth() + 1);
+                renderCalendar();
+            });
+
+            eskulFilter.addEventListener('change', renderCalendar);
+
+            // Logika Riwayat Pendaftaran
+            function renderRegistrationHistory() {
+                historyBody.innerHTML = '';
+                if (registrationHistory.length === 0) {
+                    historyBody.innerHTML = '<tr><td colspan="6" class="text-center p-4 text-gray-500">Belum ada riwayat pendaftaran.</td></tr>';
+                    return;
+                }
+
+                registrationHistory.forEach(reg => {
+                    const statusClass = reg.status === 'aktif' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800';
+                    const row = `
+                        <tr class="border-b hover:bg-gray-50">
+                            <td class="p-3">${reg.studentName}</td>
+                            <td class="p-3">${reg.studentNis}</td>
+                            <td class="p-3">${reg.studentClass}</td>
+                            <td class="p-3">${reg.eskulName}</td>
+                            <td class="p-3">${new Date(reg.registrationDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric'})}</td>
+                            <td class="p-3"><span class="px-2 py-1 text-xs font-semibold rounded-full ${statusClass}">${reg.status}</span></td>
+                        </tr>
+                    `;
+                    historyBody.innerHTML += row;
+                });
+            }
+
+            toggleHistoryBtn.addEventListener('click', () => {
+                const isHidden = historySection.classList.contains('hidden');
+                if (isHidden) {
+                    historySection.classList.remove('hidden');
+                    setTimeout(() => {
+                       historySection.classList.remove('opacity-0');
+                       historySection.style.maxHeight = historySection.scrollHeight + 'px';
+                       toggleHistoryBtn.innerHTML = `<i class="fas fa-eye-slash mr-2"></i>Sembunyikan Riwayat`;
+                    }, 10);
+                } else {
+                    historySection.style.maxHeight = '0';
+                    historySection.classList.add('opacity-0');
+                    toggleHistoryBtn.innerHTML = `<i class="fas fa-history mr-2"></i>Lihat Riwayat Pendaftaran`;
+                    historySection.addEventListener('transitionend', () => {
+                        historySection.classList.add('hidden');
+                    }, { once: true });
+                }
+            });
+
+            // Inisialisasi Aplikasi
+            renderEskulList();
+            renderCalendar();
+            renderRegistrationHistory();
+        });
+    </script>
+</body>
+</html>
